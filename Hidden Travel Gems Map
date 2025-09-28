@@ -1,0 +1,26 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Load dataset
+df = pd.read_excel("1730285881-Airbnb_Open_Data.xlsx", sheet_name="in")
+
+# Clean data
+df = df[['lat','long','price','review rate number']].dropna()
+
+# Define thresholds
+low_price = df['price'].quantile(0.25)
+high_rating = df['review rate number'].quantile(0.75)
+
+# Mark gems
+df['gem'] = (df['price'] <= low_price) & (df['review rate number'] >= high_rating)
+
+# Plot
+plt.figure(figsize=(10,6))
+plt.scatter(df['long'], df['lat'], c='lightgray', s=5, label="Other Listings", alpha=0.5)
+plt.scatter(df.loc[df['gem'],'long'], df.loc[df['gem'],'lat'],
+            c='red', s=10, label="Hidden Travel Gems", alpha=0.7)
+plt.xlabel("Longitude")
+plt.ylabel("Latitude")
+plt.title("Hidden Travel Gems Map")
+plt.legend()
+plt.show()
