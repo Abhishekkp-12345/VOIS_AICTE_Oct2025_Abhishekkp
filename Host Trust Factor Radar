@@ -1,0 +1,34 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Load dataset
+df = pd.read_excel("1730285881-Airbnb_Open_Data.xlsx", sheet_name="in")
+
+# Clean
+df = df[['host_identity_verified','number of reviews','review rate number','availability 365']].dropna()
+
+# Group by host verification
+stats = df.groupby('host_identity_verified').mean().reset_index()
+
+# Radar chart setup
+labels = ['Number of Reviews','Review Rating','Availability']
+num_vars = len(labels)
+
+angles = np.linspace(0, 2*np.pi, num_vars, endpoint=False).tolist()
+angles += angles[:1]
+
+fig, ax = plt.subplots(figsize=(6,6), subplot_kw=dict(polar=True))
+
+for i, row in stats.iterrows():
+    values = [row['number of reviews'], row['review rate number'], row['availability 365']]
+    values += values[:1]
+    ax.plot(angles, values, label=row['host_identity_verified'])
+    ax.fill(angles, values, alpha=0.25)
+
+ax.set_theta_offset(np.pi / 2)
+ax.set_theta_direction(-1)
+ax.set_thetagrids(np.degrees(angles[:-1]), labels)
+plt.title("Host Trust Factor Radar")
+plt.legend()
+plt.show()
