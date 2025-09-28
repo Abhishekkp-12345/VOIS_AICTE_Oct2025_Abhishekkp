@@ -1,0 +1,28 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load dataset
+df = pd.read_excel("1730285881-Airbnb_Open_Data.xlsx", sheet_name="in")
+
+# Clean
+df = df[['minimum nights','price']].dropna()
+df = df[df['price'] < 1000]   # remove outliers
+df = df[df['minimum nights'] < 365]
+
+# Bin minimum nights
+bins = [0,1,2,3,5,7,14,30,100,365]
+labels = ["0-1","1-2","2-3","3-5","5-7","7-14","14-30","30-100","100-365"]
+df['nights_bin'] = pd.cut(df['minimum nights'], bins=bins, labels=labels, include_lowest=True)
+
+# Pivot table
+pivot = df.groupby('nights_bin')['price'].mean().reset_index()
+
+# Plot
+plt.figure(figsize=(10,6))
+sns.heatmap(pivot.pivot_table(values='price',index=['nights_bin']),
+            annot=True, fmt=".0f", cmap="YlOrRd")
+plt.title("Price vs Minimum Nights Heatmap")
+plt.ylabel("Minimum Nights Range")
+plt.xlabel("Avg Price")
+plt.show()
